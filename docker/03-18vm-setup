@@ -14,7 +14,9 @@ VAULT_DIR="$HERMES_HOME/vault"
 VAULT_REPO="${VAULT_REPO:-vmcollective/18vm-brain}"
 MANAGED=/opt/18vm/managed
 
-as_hermes() { /command/s6-setuidgid hermes "$@"; }
+mkdir -p "$HERMES_HOME/home" && chown hermes:hermes "$HERMES_HOME/home"
+# HOME op het volume: anders zoekt git als gebruiker hermes zijn instellingen in /root.
+as_hermes() { HOME="$HERMES_HOME/home" /command/s6-setuidgid hermes "$@"; }
 log() { echo "[18vm] $*"; }
 
 # --- 1. Vault ---

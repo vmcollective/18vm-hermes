@@ -56,10 +56,10 @@ log "18VM-skills geplaatst"
 # --- 3. Vaste instellingen ---
 HERMES_BIN=/opt/hermes/bin/hermes
 if [ -f "$HERMES_HOME/config.yaml" ]; then
-    as_hermes "$HERMES_BIN" config set model.provider anthropic >/dev/null 2>&1
-    as_hermes "$HERMES_BIN" config set model.default "${HERMES_MODEL:-claude-sonnet-5-5}" >/dev/null 2>&1
-    as_hermes "$HERMES_BIN" config set OBSIDIAN_VAULT_PATH "$VAULT_DIR" >/dev/null 2>&1
-    as_hermes "$HERMES_BIN" config set HERMES_TIMEZONE "${HERMES_TIMEZONE:-Europe/Amsterdam}" >/dev/null 2>&1
+    as_hermes timeout 90 "$HERMES_BIN" config set model.provider anthropic >/dev/null 2>&1
+    as_hermes timeout 90 "$HERMES_BIN" config set model.default "${HERMES_MODEL:-claude-sonnet-5-5}" >/dev/null 2>&1
+    as_hermes timeout 90 "$HERMES_BIN" config set OBSIDIAN_VAULT_PATH "$VAULT_DIR" >/dev/null 2>&1
+    as_hermes timeout 90 "$HERMES_BIN" config set HERMES_TIMEZONE "${HERMES_TIMEZONE:-Europe/Amsterdam}" >/dev/null 2>&1
     log "instellingen gezet (model ${HERMES_MODEL:-claude-sonnet-5-5})"
 else
     log "config.yaml nog niet aanwezig; instellingen bij de volgende start"

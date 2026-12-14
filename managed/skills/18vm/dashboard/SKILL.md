@@ -42,6 +42,7 @@ staat: verzin geen endpoints. Op het moment van schrijven:
 | `/pnl?days=30` | dagelijkse P&L zoals Daily Profit |
 | `/campaigns?days=14` | Meta-campagnes met hun product, spend/omzet/aankopen per dag (storevaluta) |
 | `/scaling-log?days=30` | logboek van de ROAS Sheet en budgetwijzigingen |
+| `/advice?days=30` | het Schaaladvies per campagne per dag (vanaf 15-12-2026); vergelijk met `/scaling-log` voor "advies gevolgd" |
 | `/supplier?days=60` | wachttijden WinWin: eerste antwoord op posts, QC-doorlooptijd, quotes |
 
 Bij meerdere actieve stores is `?store=<slug>` verplicht. Antwoordt de API met 401 of 404, meld dat dan in #agents en ga verder met

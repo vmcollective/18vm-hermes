@@ -17,7 +17,7 @@ metadata:
 
 # 18VM-vault
 
-De vault staat op `/opt/data/vault` (ook in `OBSIDIAN_VAULT_PATH`) en is een kopie van de privé-repo
+De vault staat op `/opt/data/18vm-brain` (ook in `OBSIDIAN_VAULT_PATH`) en is een kopie van de privé-repo
 `vmcollective/18vm-brain`. Gebruik de bundled `obsidian`-skill voor lezen, zoeken en schrijven.
 Lees eerst `README.md` en `00 Playbook/` voordat je iets concludeert.
 
@@ -43,7 +43,7 @@ Elke notitie begint met frontmatter (`type`, `store`, `bijgewerkt`, en bij learn
 Werk nooit direct op `main`. Werkwijze:
 
 ```sh
-cd /opt/data/vault
+cd /opt/data/18vm-brain
 git fetch --quiet origin && git checkout --quiet main && git reset --quiet --hard origin/main
 git checkout -b hermes/$(date +%Y-%m-%d)-<korte-naam>
 # ... bestanden schrijven met de file tools ...

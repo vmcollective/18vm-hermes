@@ -10,7 +10,8 @@
 # en de melding staat in de Railway-logs.
 
 HERMES_HOME="${HERMES_HOME:-/opt/data}"
-VAULT_DIR="$HERMES_HOME/vault"
+# Niet "$HERMES_HOME/vault": die naam is Hermes' eigen versleutelde credential-map.
+VAULT_DIR="$HERMES_HOME/18vm-brain"
 VAULT_REPO="${VAULT_REPO:-vmcollective/18vm-brain}"
 GITHUB_USER="${GITHUB_USER:-vmcollective}"
 MANAGED=/opt/18vm/managed
@@ -19,6 +20,11 @@ mkdir -p "$HERMES_HOME/home" && chown hermes:hermes "$HERMES_HOME/home"
 # HOME op het volume: anders zoekt git als gebruiker hermes zijn instellingen in /root.
 as_hermes() { HOME="$HERMES_HOME/home" /command/s6-setuidgid hermes "$@"; }
 log() { echo "[18vm] $*"; }
+
+# --- 0. Oude locatie opruimen (stond eerst per ongeluk in de gereserveerde map) ---
+if [ -d "$HERMES_HOME/vault/.git" ] && [ ! -e "$HERMES_HOME/vault/vault.key" ]; then
+    rm -rf "$HERMES_HOME/vault" && log "oude vault-kopie op de gereserveerde plek verwijderd"
+fi
 
 # --- 1. Vault ---
 if [ -z "$GITHUB_TOKEN" ]; then

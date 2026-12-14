@@ -1,0 +1,62 @@
+#!/command/with-contenv /bin/sh
+# 18VM-opstartstap. Draait bij elke start, na de setup van het basisimage
+# (01-hermes-setup) en vóór de gateway start.
+#
+# 1. Haalt de vault (vmcollective/18vm-brain) op of werkt hem bij.
+# 2. Zet SOUL.md en de 18VM-skills uit deze repo op het volume.
+# 3. Zet de vaste instellingen (model, tijdzone, vault-pad).
+#
+# Fouten stoppen de container niet: Hermes start dan zonder de nieuwste vault,
+# en de melding staat in de Railway-logs.
+
+HERMES_HOME="${HERMES_HOME:-/opt/data}"
+VAULT_DIR="$HERMES_HOME/vault"
+VAULT_REPO="${VAULT_REPO:-vmcollective/18vm-brain}"
+MANAGED=/opt/18vm/managed
+
+as_hermes() { /command/s6-setuidgid hermes "$@"; }
+log() { echo "[18vm] $*"; }
+
+# --- 1. Vault ---
+if [ -z "$GITHUB_TOKEN" ]; then
+    log "GITHUB_TOKEN ontbreekt: vault wordt niet opgehaald"
+else
+    url="https://x-access-token:${GITHUB_TOKEN}@github.com/${VAULT_REPO}.git"
+    if [ -d "$VAULT_DIR/.git" ]; then
+        as_hermes git -C "$VAULT_DIR" remote set-url origin "$url"
+        as_hermes git -C "$VAULT_DIR" fetch --quiet origin \
+            && as_hermes git -C "$VAULT_DIR" checkout --quiet main \
+            && as_hermes git -C "$VAULT_DIR" reset --quiet --hard origin/main \
+            && log "vault bijgewerkt" \
+            || log "vault bijwerken mislukt"
+    else
+        as_hermes git clone --quiet "$url" "$VAULT_DIR" \
+            && log "vault opgehaald" \
+            || log "vault ophalen mislukt"
+    fi
+    as_hermes git -C "$VAULT_DIR" config user.name "Hermes (18VM)" 2>/dev/null
+    as_hermes git -C "$VAULT_DIR" config user.email "hermes@18vm.com" 2>/dev/null
+fi
+
+# --- 2. Identiteit en skills uit de repo ---
+install -o hermes -g hermes -m 0644 "$MANAGED/SOUL.md" "$HERMES_HOME/SOUL.md" \
+    && log "SOUL.md geplaatst"
+mkdir -p "$HERMES_HOME/skills"
+rm -rf "$HERMES_HOME/skills/18vm"
+cp -R "$MANAGED/skills/18vm" "$HERMES_HOME/skills/18vm"
+chown -R hermes:hermes "$HERMES_HOME/skills/18vm"
+log "18VM-skills geplaatst"
+
+# --- 3. Vaste instellingen ---
+HERMES_BIN=/opt/hermes/bin/hermes
+if [ -f "$HERMES_HOME/config.yaml" ]; then
+    as_hermes "$HERMES_BIN" config set model.provider anthropic >/dev/null 2>&1
+    as_hermes "$HERMES_BIN" config set model.default "${HERMES_MODEL:-claude-sonnet-5-5}" >/dev/null 2>&1
+    as_hermes "$HERMES_BIN" config set OBSIDIAN_VAULT_PATH "$VAULT_DIR" >/dev/null 2>&1
+    as_hermes "$HERMES_BIN" config set HERMES_TIMEZONE "${HERMES_TIMEZONE:-Europe/Amsterdam}" >/dev/null 2>&1
+    log "instellingen gezet (model ${HERMES_MODEL:-claude-sonnet-5-5})"
+else
+    log "config.yaml nog niet aanwezig; instellingen bij de volgende start"
+fi
+
+exit 0

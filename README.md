@@ -1,1 +1,79 @@
-# 18vm-hermes
+# Hermes voor 18VM
+
+Hermes Agent (Nous Research) als meekijkende analist van 18VM, op Railway. Hermes leest de vault
+(`vmcollective/18vm-brain`) en de read-only agent-API van het dashboard, en praat alleen in Slack #agents.
+Hij voert niets uit: wijzigingen aan de vault komen als pull request.
+
+## Wat er in deze repo staat
+
+| Pad | Wat |
+| --- | --- |
+| `Dockerfile` | Bouwt op `nousresearch/hermes-agent:stable` en voegt onze bestanden toe |
+| `docker/03-18vm-setup` | Opstartstap: vault ophalen, SOUL.md en skills plaatsen, model en tijdzone zetten |
+| `managed/SOUL.md` | Wie Hermes is en zijn harde regels |
+| `managed/skills/18vm/` | Eigen skills: `vault`, `dashboard`, `observer` |
+| `slack-manifest.json` | Manifest voor de Slack-app |
+| `railway.json` | Railway-instellingen (Dockerfile, één instantie) |
+
+Deze repo is de bron van waarheid voor Hermes' instellingen. Wijzig je iets en push je naar `main`,
+dan zet Railway het automatisch live. Geheugen, sessies en geplande taken staan op het volume en blijven.
+
+## Installatie (eenmalig)
+
+### 1. GitHub-token voor de vault
+GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** →
+*Generate new token*.
+- Repository access: **Only select repositories** → `18vm-brain`
+- Permissions: **Contents** en **Pull requests** op *Read and write*
+
+### 2. Anthropic-sleutel
+In de Anthropic Console een nieuwe API-sleutel **hermes**, los van die van het dashboard, met een
+maandlimiet.
+
+### 3. Slack-app
+1. api.slack.com/apps → *Create New App* → *From a manifest* → werkruimte 18VM → plak
+   `slack-manifest.json` → *Create*.
+2. *Settings → Basic Information → App-Level Tokens* → *Generate Token and Scopes*, naam
+   `hermes-socket`, scope `connections:write` → kopieer de **xapp-** token.
+3. *Install App* → *Install to Workspace* → kopieer de **Bot User OAuth Token** (xoxb-).
+4. Maak in Slack het kanaal **#agents** en typ daar `/invite @Hermes`. Nodig hem nergens anders uit.
+5. Kopieer de Member ID van jezelf en van Nick (profiel → ⋮ → *Copy member ID*) en het kanaal-ID van
+   #agents (kanaalnaam → onderaan).
+
+### 4. Railway
+In het 18VM-project: *New* → *GitHub Repo* → `vmcollective/18vm-hermes`.
+- *Settings → Volumes*: volume toevoegen op **`/opt/data`**.
+- *Variables*:
+
+| Variabele | Waarde |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | sleutel uit stap 2 |
+| `SLACK_BOT_TOKEN` | xoxb- uit stap 3 |
+| `SLACK_APP_TOKEN` | xapp- uit stap 3 |
+| `SLACK_ALLOWED_USERS` | Member IDs van Rami en Nick, met komma |
+| `SLACK_HOME_CHANNEL` | kanaal-ID van #agents |
+| `SLACK_HOME_CHANNEL_NAME` | `agents` |
+| `GITHUB_TOKEN` | token uit stap 1 |
+| `DASHBOARD_API_URL` | `https://dashboard.18vm.com/api/agent` |
+| `DASHBOARD_API_TOKEN` | uit het dashboard, zodra de agent-API live is |
+| `HERMES_MODEL` | optioneel, standaard `claude-sonnet-5-5` |
+| `HERMES_TIMEZONE` | optioneel, standaard `Europe/Amsterdam` |
+
+Geen publiek domein nodig: Slack loopt via Socket Mode.
+
+### 5. Testen
+In #agents: `@Hermes wat staat er in de vault over chargebacks?` In de Railway-logs zie je regels die met
+`[18vm]` beginnen: vault opgehaald, skills geplaatst, instellingen gezet.
+
+## Agents toevoegen, weghalen of aanpassen
+
+- **Gedrag aanpassen:** `managed/SOUL.md` of een skill in `managed/skills/18vm/` wijzigen en pushen.
+- **Nieuwe skill:** map in `managed/skills/18vm/<naam>/` met een `SKILL.md`.
+- **Aparte agent** (eigen geheugen en rol, zoals Profit Guard): een Hermes-profiel. Komt in fase 2;
+  dan voegen we de profielen hier toe.
+
+## Let op
+
+- Draai nooit twee Hermes-services op hetzelfde volume.
+- `stable` volgt de stabiele releases van Hermes. Wil je een vaste versie, zet dan in de Dockerfile een
+  versie-tag of digest.

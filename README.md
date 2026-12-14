@@ -58,6 +58,7 @@ In het 18VM-project: *New* → *GitHub Repo* → `vmcollective/18vm-hermes`.
 | `DASHBOARD_API_TOKEN` | uit het dashboard, zodra de agent-API live is |
 | `HERMES_MODEL` | optioneel, standaard `claude-sonnet-5-5` |
 | `HERMES_TIMEZONE` | optioneel, standaard `Europe/Amsterdam` |
+| `HERMES_CRON_APPROVE` | `1` = geplande taken mogen code uitvoeren zonder klik (nodig voor de maandag-rapportage); leeg = geblokkeerd |
 
 Geen publiek domein nodig: Slack loopt via Socket Mode.
 

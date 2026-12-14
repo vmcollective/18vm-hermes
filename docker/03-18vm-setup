@@ -66,7 +66,11 @@ if [ -f "$HERMES_HOME/config.yaml" ]; then
     as_hermes timeout 90 "$HERMES_BIN" config set model.default "${HERMES_MODEL:-claude-sonnet-5-5}" >/dev/null 2>&1
     as_hermes timeout 90 "$HERMES_BIN" config set OBSIDIAN_VAULT_PATH "$VAULT_DIR" >/dev/null 2>&1
     as_hermes timeout 90 "$HERMES_BIN" config set HERMES_TIMEZONE "${HERMES_TIMEZONE:-Europe/Amsterdam}" >/dev/null 2>&1
-    log "instellingen gezet (model ${HERMES_MODEL:-claude-sonnet-5-5})"
+    # Geplande taken (zoals de maandag-rapportage) hebben niemand die "Allow" kan klikken. Alleen met
+    # HERMES_CRON_APPROVE=1 mogen ze code uitvoeren zonder goedkeuring; anders blokkeert Hermes dat (standaard).
+    if [ "${HERMES_CRON_APPROVE:-0}" = "1" ]; then cron_mode=approve; else cron_mode=deny; fi
+    as_hermes timeout 90 "$HERMES_BIN" config set approvals.cron_mode "$cron_mode" >/dev/null 2>&1
+    log "instellingen gezet (model ${HERMES_MODEL:-claude-sonnet-5-5}, geplande taken: $cron_mode)"
 else
     log "config.yaml nog niet aanwezig; instellingen bij de volgende start"
 fi

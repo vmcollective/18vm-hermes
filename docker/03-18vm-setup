@@ -93,9 +93,10 @@ chown hermes:hermes "$HERMES_HOME/scripts"
 # Hermes houdt eigen geheimen buiten subprocessen. De scripts lezen de dashboardtoegang daarom ook uit dit bestand.
 mkdir -p "$HERMES_HOME/18vm-secrets"
 umask 077
-printf 'DASHBOARD_API_URL=%s\nDASHBOARD_API_TOKEN=%s\n' \
-    "$(printf %s "$DASHBOARD_API_URL" | tr -d ' \t\r\n"<>')" \
-    "$(printf %s "$DASHBOARD_API_TOKEN" | tr -d ' \t\r\n"<>')" > "$HERMES_HOME/18vm-secrets/dashboard.env"
+clean() { printf %s "$1" | tr -d ' \t\r\n"<>'; }
+printf 'DASHBOARD_API_URL=%s\nDASHBOARD_API_TOKEN=%s\nVAULT_GITHUB_TOKEN=%s\nVAULT_REPO=%s\n' \
+    "$(clean "$DASHBOARD_API_URL")" "$(clean "$DASHBOARD_API_TOKEN")" "$(clean "$VAULT_TOKEN")" "$VAULT_REPO" \
+    > "$HERMES_HOME/18vm-secrets/dashboard.env"
 umask 022
 chown -R hermes:hermes "$HERMES_HOME/18vm-secrets" && chmod 700 "$HERMES_HOME/18vm-secrets"
 log "agent-scripts geplaatst"
@@ -118,5 +119,9 @@ ensure_job() { # naam schema skill script prompt
 }
 ensure_job "Profit Guard" "45 8 * * *" 18vm-profit-guard profit_guard.py \
     "Dagelijkse run van Profit Guard. Volg skill 18vm-profit-guard: schrijf op basis van de scriptinvoer één kort bericht voor #agents."
+ensure_job "CS Coach" "15 9 * * *" 18vm-cs-coach cs_coach.py \
+    "Dagelijkse run van CS Coach. Volg skill 18vm-cs-coach: schrijf op basis van de scriptinvoer één kort bericht voor #agents."
+ensure_job "Chief of Staff" "45 15 * * 5" 18vm-chief-of-staff chief_of_staff.py \
+    "Wekelijkse run van Chief of Staff. Volg skill 18vm-chief-of-staff: schrijf op basis van de scriptinvoer het weekoverzicht voor #agents."
 
 exit 0

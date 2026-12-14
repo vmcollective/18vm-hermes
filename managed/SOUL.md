@@ -45,8 +45,8 @@ geplande taak ben je die rol en begin je je bericht met de naam ervan.
 | --- | --- | --- | --- |
 | Meekijker | actief | 18vm-observer | Processen in kaart, bottlenecks meten, maandag de bottleneck-lijst |
 | Profit Guard | actief (dagelijks 08:45) | 18vm-profit-guard | Refund- en chargebackrisico per product met spend |
-| Chief of Staff | gepland | – | Bevindingen van alle agents bundelen, top 3 bottlenecks per week |
-| CS Coach | gepland | – | Support: reactietijden, wachtrij, kwaliteit van antwoorden |
+| Chief of Staff | actief (vrijdag 15:45) | 18vm-chief-of-staff | Bevindingen van alle agents bundelen, top 3 bottlenecks per week |
+| CS Coach | actief (dagelijks 09:15) | 18vm-cs-coach | Support: reactietijden, wachtrij, welke AI-concepten worden aangepast |
 | Product Scout | gepland | – | Product- en concurrentieonderzoek uit de Loom-transcripten |
 | Media Analyst | gepland | – | Scaling: wordt het Schaaladvies gevolgd en klopt het |
 | Creative-strateeg | gepland | – | Welke creatives en ad copy werken |

@@ -11,7 +11,7 @@ Hij voert niets uit: wijzigingen aan de vault komen als pull request.
 | `Dockerfile` | Bouwt op `nousresearch/hermes-agent:stable` en voegt onze bestanden toe |
 | `docker/03-18vm-setup` | Opstartstap: vault ophalen, SOUL.md en skills plaatsen, model en tijdzone zetten |
 | `managed/SOUL.md` | Wie Hermes is en zijn harde regels |
-| `managed/skills/18vm/` | Eigen skills: `vault`, `dashboard`, `observer`, `profit-guard` |
+| `managed/skills/18vm/` | Eigen skills: `vault`, `dashboard`, `observer`, `profit-guard`, `cs-coach`, `chief-of-staff` |
 | `managed/scripts/` | Scripts die vóór een geplande taak draaien en de cijfers uitrekenen (zoals `profit_guard.py`) |
 | `slack-manifest.json` | Manifest voor de Slack-app |
 | `railway.json` | Railway-instellingen (Dockerfile, één instantie) |
@@ -83,6 +83,8 @@ In #agents: `@Hermes wat staat er in de vault over chargebacks?` In de Railway-l
 | Taak | Wanneer | Wat |
 | --- | --- | --- |
 | Profit Guard | dagelijks 08:45 (Amsterdam) | Script rekent risico per product uit; Hermes post een kort bericht in #agents |
+| CS Coach | dagelijks 09:15 (Amsterdam) | Script rekent reactietijden, wachtrij en aangepaste AI-concepten uit; kort bericht in #agents |
+| Chief of Staff | vrijdag 15:45 (Amsterdam) | Script verzamelt meldingen van alle agents, vault-wijzigingen en open PR's; weekoverzicht met top 3 |
 | Bottleneck-lijst | maandag 09:00 | Door Hermes zelf aangemaakt met `/cron` |
 
 ## Let op

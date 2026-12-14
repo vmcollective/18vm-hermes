@@ -44,6 +44,8 @@ staat: verzin geen endpoints. Op het moment van schrijven:
 | `/scaling-log?days=30` | logboek van de ROAS Sheet en budgetwijzigingen |
 | `/advice?days=30` | het Schaaladvies per campagne per dag (vanaf 15-12-2026); vergelijk met `/scaling-log` voor "advies gevolgd" |
 | `/supplier?days=60` | wachttijden WinWin: eerste antwoord op posts, QC-doorlooptijd, quotes |
+| `/activity?days=7&agent=` | wat de agents meldden (Profit Guard, CS Coach, …), voor het weekoverzicht |
+| `POST /report` | de enige schrijfactie: een activiteitsbericht voor de Agents-pagina (zie `/index`) |
 
 Bij meerdere actieve stores is `?store=<slug>` verplicht. Antwoordt de API met 401 of 404, meld dat dan in #agents en ga verder met
 wat wel kan.

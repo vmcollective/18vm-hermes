@@ -11,7 +11,8 @@ Hij voert niets uit: wijzigingen aan de vault komen als pull request.
 | `Dockerfile` | Bouwt op `nousresearch/hermes-agent:stable` en voegt onze bestanden toe |
 | `docker/03-18vm-setup` | Opstartstap: vault ophalen, SOUL.md en skills plaatsen, model en tijdzone zetten |
 | `managed/SOUL.md` | Wie Hermes is en zijn harde regels |
-| `managed/skills/18vm/` | Eigen skills: `vault`, `dashboard`, `observer` |
+| `managed/skills/18vm/` | Eigen skills: `vault`, `dashboard`, `observer`, `profit-guard` |
+| `managed/scripts/` | Scripts die vóór een geplande taak draaien en de cijfers uitrekenen (zoals `profit_guard.py`) |
 | `slack-manifest.json` | Manifest voor de Slack-app |
 | `railway.json` | Railway-instellingen (Dockerfile, één instantie) |
 
@@ -70,8 +71,19 @@ In #agents: `@Hermes wat staat er in de vault over chargebacks?` In de Railway-l
 
 - **Gedrag aanpassen:** `managed/SOUL.md` of een skill in `managed/skills/18vm/` wijzigen en pushen.
 - **Nieuwe skill:** map in `managed/skills/18vm/<naam>/` met een `SKILL.md`.
-- **Aparte agent** (eigen geheugen en rol, zoals Profit Guard): een Hermes-profiel. Komt in fase 2;
-  dan voegen we de profielen hier toe.
+- **Nieuwe agent:** een rol in Hermes met een eigen skill (`managed/skills/18vm/<rol>/`), zo nodig een
+  script in `managed/scripts/` en een geplande taak in stap 5 van `docker/03-18vm-setup`. Zet hem ook in de
+  tabel in `managed/SOUL.md` en op de Agents-pagina van het dashboard (`src/lib/agents-roster.ts`).
+- **Agent pauzeren:** in Slack `/cron` → taak pauzeren. Gepauzeerd blijft gepauzeerd na een herstart.
+- **Agent weghalen:** eerst de regel `ensure_job` in `docker/03-18vm-setup` weghalen en pushen, daarna de
+  taak verwijderen met `/cron`. Anders maakt de opstartstap hem opnieuw aan.
+
+### Huidige geplande taken
+
+| Taak | Wanneer | Wat |
+| --- | --- | --- |
+| Profit Guard | dagelijks 08:45 (Amsterdam) | Script rekent risico per product uit; Hermes post een kort bericht in #agents |
+| Bottleneck-lijst | maandag 09:00 | Door Hermes zelf aangemaakt met `/cron` |
 
 ## Let op
 

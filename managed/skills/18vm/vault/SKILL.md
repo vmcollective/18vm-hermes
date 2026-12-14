@@ -6,7 +6,7 @@ author: 18VM
 license: Proprietary
 platforms: [linux]
 required_environment_variables:
-  - name: GITHUB_TOKEN
+  - name: VAULT_GITHUB_TOKEN
     prompt: GitHub-token met alleen toegang tot vmcollective/18vm-brain
     help: Fine-grained token, Contents en Pull requests op Read and write
 metadata:
@@ -51,11 +51,11 @@ git add -A && git commit -m "<wat en waarom, in het Nederlands>"
 git push -u origin HEAD
 ```
 
-Open daarna de pull request met de GitHub API (het token staat in `GITHUB_TOKEN`):
+Open daarna de pull request met de GitHub API (het token staat in `VAULT_GITHUB_TOKEN`; gebruik nooit het token uit de git-remote):
 
 ```sh
 curl -sS -X POST "https://api.github.com/repos/vmcollective/18vm-brain/pulls" \
-  -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" \
+  -H "Authorization: Bearer $VAULT_GITHUB_TOKEN" -H "Accept: application/vnd.github+json" \
   -d '{"title":"<titel>","head":"<branchnaam>","base":"main","body":"<wat, waarom, bewijs>"}'
 ```
 

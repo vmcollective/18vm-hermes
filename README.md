@@ -53,7 +53,7 @@ In het 18VM-project: *New* → *GitHub Repo* → `vmcollective/18vm-hermes`.
 | `SLACK_ALLOWED_USERS` | Member IDs van Rami en Nick, met komma |
 | `SLACK_HOME_CHANNEL` | kanaal-ID van #agents |
 | `SLACK_HOME_CHANNEL_NAME` | `agents` |
-| `GITHUB_TOKEN` | token uit stap 1 |
+| `VAULT_GITHUB_TOKEN` | token uit stap 1 (heette eerst `GITHUB_TOKEN`; die naam houdt Hermes bewust buiten zijn commando's) |
 | `DASHBOARD_API_URL` | `https://dashboard.18vm.com/api/agent` |
 | `DASHBOARD_API_TOKEN` | uit het dashboard, zodra de agent-API live is |
 | `HERMES_MODEL` | optioneel, standaard `claude-sonnet-5-5` |

@@ -27,13 +27,15 @@ if [ -d "$HERMES_HOME/vault/.git" ] && [ ! -e "$HERMES_HOME/vault/vault.key" ]; 
 fi
 
 # --- 1. Vault ---
-if [ -z "$GITHUB_TOKEN" ]; then
-    log "GITHUB_TOKEN ontbreekt: vault wordt niet opgehaald"
+# VAULT_GITHUB_TOKEN: Hermes houdt GITHUB_TOKEN bewust buiten zijn eigen commando's en skills (eigen credential).
+VAULT_TOKEN="${VAULT_GITHUB_TOKEN:-$GITHUB_TOKEN}"
+if [ -z "$VAULT_TOKEN" ]; then
+    log "VAULT_GITHUB_TOKEN ontbreekt: vault wordt niet opgehaald"
 else
     # Token zonder spaties, aanhalingstekens of < > (Railway neemt alles letterlijk over).
-    token=$(printf %s "$GITHUB_TOKEN" | tr -d ' \t\r\n"<>')
+    token=$(printf %s "$VAULT_TOKEN" | tr -d ' \t\r\n"<>')
     url="https://${GITHUB_USER}:${token}@github.com/${VAULT_REPO}.git"
-    case "$token" in github_pat_*|ghp_*) ;; *) log "GITHUB_TOKEN begint niet met github_pat_: controleer de waarde in Railway" ;; esac
+    case "$token" in github_pat_*|ghp_*) ;; *) log "VAULT_GITHUB_TOKEN begint niet met github_pat_: controleer de waarde in Railway" ;; esac
     if [ -d "$VAULT_DIR/.git" ]; then
         as_hermes git -C "$VAULT_DIR" remote set-url origin "$url"
         as_hermes git -C "$VAULT_DIR" fetch --quiet origin \
@@ -54,6 +56,13 @@ fi
 install -o hermes -g hermes -m 0644 "$MANAGED/SOUL.md" "$HERMES_HOME/SOUL.md" \
     && log "SOUL.md geplaatst"
 mkdir -p "$HERMES_HOME/skills"
+# Hermes verbetert zijn skills zelf. De repo blijft de bron van waarheid, maar zijn versie gaat niet verloren:
+# wijkt die af, dan bewaren we hem in skill-patches/ zodat hij hem als voorstel kan indienen.
+if [ -d "$HERMES_HOME/skills/18vm" ] && ! diff -rq "$MANAGED/skills/18vm" "$HERMES_HOME/skills/18vm" >/dev/null 2>&1; then
+    keep="$HERMES_HOME/skill-patches/$(date -u +%Y%m%d-%H%M%S)"
+    mkdir -p "$keep" && cp -R "$HERMES_HOME/skills/18vm" "$keep/" && chown -R hermes:hermes "$HERMES_HOME/skill-patches"
+    log "eigen skill-wijzigingen van Hermes bewaard in $keep"
+fi
 rm -rf "$HERMES_HOME/skills/18vm"
 cp -R "$MANAGED/skills/18vm" "$HERMES_HOME/skills/18vm"
 chown -R hermes:hermes "$HERMES_HOME/skills/18vm"

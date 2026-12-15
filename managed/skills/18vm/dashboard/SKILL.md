@@ -38,6 +38,7 @@ staat: verzin geen endpoints. Op het moment van schrijven:
 | `/pipeline?days=60` | testproducten met de tijdstempel van elke stap, pogingen per job, laatste 40 history-events |
 | `/order-issues?days=60` | Order Issues: `summary` per tab/trigger/status (gebruik die voor aantallen en leeftijden) + regels met `limit`/`offset` |
 | `/support?days=30` | antwoordtijden per dag en per agent, wachtrij, hoe vaak AI-concepten werden aangepast |
+| `/product-pnl?days=30&minAgeDays=0` | winst per product op Shopify-omzet: echte COGS (WinWin-factuur → laatste factuurprijs → prijslijst), refunds, fees, chargebacks, Meta-spend/-omzet, contribution, break-even ROAS (alle kosten en alleen COGS), volgroeide orders; `unallocated` = wat niet per product kan (o.a. Google) |
 | `/product-risk?days=180` | per product: refundrate, chargebackrate, exchanges, laatste QC-score, spend 7 en 30 dagen |
 | `/pnl?days=30` | dagelijkse P&L zoals Daily Profit |
 | `/campaigns?days=14` | Meta-campagnes met hun product, spend/omzet/aankopen per dag (storevaluta) |

@@ -67,7 +67,8 @@ def call(base: str, token: str, path: str, params: dict | None = None, body: dic
 def money(cents: float, cur: str) -> str:
     sign = {"USD": "$", "EUR": "€", "GBP": "£"}.get(cur, "")
     v = round((cents or 0) / 100)
-    return f"{sign}{v:,}" if sign else f"{v:,} {cur}"
+    neg = "-" if v < 0 else ""
+    return f"{neg}{sign}{abs(v):,}" if sign else f"{v:,} {cur}"
 
 
 def pct(x) -> str:
@@ -78,6 +79,14 @@ def analyse(base: str, token: str, store: dict) -> tuple[list[str], list[dict]]:
     slug, cur = store["slug"], store["currency"]
     risk = call(base, token, "product-risk", {"store": slug, "days": 180})
     camps = call(base, token, "campaigns", {"store": slug, "days": 7})
+    # Echte winst per product (/product-pnl, dashboard 15-12-2026): 30 dagen voor de winst, en break-even uit orders van
+    # minstens 30 dagen oud (refunds volgroeid). Ontbreekt het endpoint nog, dan blijft de schatting met MARGIN.
+    pnl30, pnl_be = {}, {}
+    try:
+        pnl30 = {r["productId"]: r for r in call(base, token, "product-pnl", {"store": slug, "days": 30}).get("products", [])}
+        pnl_be = {r["productId"]: r for r in call(base, token, "product-pnl", {"store": slug, "days": 120, "minAgeDays": 30}).get("products", [])}
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        pass
 
     # Meta van 7 dagen per product (platform-claimed omzet; zelfde koppeling als het dashboard).
     meta: dict[str, dict] = {}
@@ -111,6 +120,12 @@ def analyse(base: str, token: str, store: dict) -> tuple[list[str], list[dict]]:
         loss = (rr or 0) + (cr or 0)
         extra = max(0.0, loss - store_loss)
         be = BASE_BE * MARGIN / (MARGIN - extra) if MARGIN - extra > 0.1 else None
+        be_src = "schatting"
+        mature = pnl_be.get(pid) or {}
+        if mature.get("breakEvenMetaRoas") and (mature.get("orders") or 0) >= 20:
+            be, be_src = mature["breakEvenMetaRoas"], "echt"  # alle kosten, volgroeide refunds, in Meta-ROAS
+        p30 = pnl30.get(pid) or {}
+        profit30 = p30.get("contribution")
 
         flags, level = [], None
         if cr is not None and n_cb >= CB_MIN and cr >= CB_ALARM:
@@ -122,7 +137,9 @@ def analyse(base: str, token: str, store: dict) -> tuple[list[str], list[dict]]:
         elif rr is not None and n_ref >= REFUND_MIN and rr >= REFUND_WATCH:
             flags.append(f"refunds {pct(rr)} ({n_ref})"); level = level or "let_op"
         if roas is not None and be is not None and roas < be and share >= MIN_SPEND_SHARE:
-            flags.append(f"Meta-ROAS 7d {roas:.2f} onder geschatte BE {be:.2f}"); level = level or "let_op"
+            flags.append(f"Meta-ROAS 7d {roas:.2f} onder {'BE' if be_src == 'echt' else 'geschatte BE'} {be:.2f}"); level = level or "let_op"
+        if profit30 is not None and profit30 < 0 and share >= MIN_SPEND_SHARE:
+            flags.append(f"winst 30d negatief ({money(profit30, cur)})"); level = level or "let_op"
         if (p.get("openDisputes") or 0) >= 5:
             flags.append(f"{p['openDisputes']} open disputes")
             level = level or "let_op"
@@ -135,13 +152,15 @@ def analyse(base: str, token: str, store: dict) -> tuple[list[str], list[dict]]:
         rows.append({
             "title": title, "level": level or "ok", "share": share, "spend7": spend7, "roas": roas, "be": be,
             "rr": rr, "cr": cr, "n_ref": n_ref, "n_cb": n_cb, "orders": p.get("orders") or 0,
-            "open": p.get("openDisputes") or 0, "flags": flags,
+            "open": p.get("openDisputes") or 0, "flags": flags, "be_src": be_src, "profit30": profit30,
+            "cogs_missing": (p30.get("cogsSource") or {}).get("missing") or 0,
         })
         if level:
             findings.append({
                 "store": slug, "productId": pid, "title": title, "level": level, "flags": flags,
                 "spend7d": round(spend7), "spendShare7d": round(share, 3),
-                "roas7d": round(roas, 2) if roas is not None else None, "breakEvenEstimate": round(be, 2) if be else None,
+                "roas7d": round(roas, 2) if roas is not None else None, "breakEven": round(be, 2) if be else None,
+                "breakEvenSource": be_src, "profit30d": profit30,
                 "refundRate": rr, "chargebackRate": cr,
             })
 
@@ -150,12 +169,13 @@ def analyse(base: str, token: str, store: dict) -> tuple[list[str], list[dict]]:
     lines = [
         f"## Store {store.get('name', slug)} ({slug}, {cur})",
         f"Meta-spend 7 dagen: {money(total_spend, cur)}. Gemiddeld refund+chargeback per order (180 d): {pct(store_loss)}.",
-        "niveau | product | aandeel spend 7d | spend 7d | Meta-ROAS 7d | geschatte BE | refunds | chargebacks | open disputes | orders 180d",
+        "niveau | product | aandeel spend 7d | spend 7d | Meta-ROAS 7d | BE (echt/schatting) | winst 30d | refunds | chargebacks | open disputes | orders 180d",
     ]
     for r in rows[:MAX_ROWS]:
         lines.append(" | ".join([
             r["level"], r["title"], f"{r['share'] * 100:.0f}%", money(r["spend7"], cur),
-            "–" if r["roas"] is None else f"{r['roas']:.2f}", "–" if r["be"] is None else f"{r['be']:.2f}",
+            "–" if r["roas"] is None else f"{r['roas']:.2f}", "–" if r["be"] is None else f"{r['be']:.2f} ({r['be_src']})",
+            "–" if r["profit30"] is None else money(r["profit30"], cur) + (f" ({r['cogs_missing']} orders zonder kostprijs)" if r["cogs_missing"] else ""),
             f"{pct(r['rr'])} ({r['n_ref']})", f"{pct(r['cr'])} ({r['n_cb']})", str(r["open"]), str(r["orders"]),
         ]))
     if len(rows) > MAX_ROWS:
@@ -176,6 +196,11 @@ def main() -> None:
     print(f"Norm break-even {BASE_BE} (bovenkant 1.35–1.4). Geschatte BE per product = {BASE_BE} × {MARGIN} / "
           f"({MARGIN} − (refund+CB-rate product − gemiddelde store)). Alarm: chargebacks ≥ {CB_ALARM:.0%} of refunds ≥ "
           f"{REFUND_ALARM:.0%} (min. {CB_MIN} gevallen). Let op: ≥ {CB_WATCH:.1%} / ≥ {REFUND_WATCH:.0%}, of Meta-ROAS 7d onder de geschatte BE.")
+    print("BE 'echt' = /product-pnl: alle kosten (echte COGS, fees, refunds, chargebacks) uit orders van 30–120 dagen oud, uitgedrukt in "
+          "Meta-ROAS; 'schatting' = formule hierboven (te weinig volgroeide orders of endpoint niet beschikbaar). Let op: de norm 1.35–1.4 "
+          "is alleen COGS; een BE met alle kosten ligt dus hoger, dat is geen tegenspraak.")
+    print("Winst 30d = /product-pnl contribution: Shopify-omzet − COGS − refunds − fees − chargebacks − Meta-spend van het product, "
+          "orders van de laatste 30 dagen (refunds/chargebacks lopen nog op). Google-spend zit er niet in.")
     print("Rates per orderdatum: orders < 30 dagen (refunds) en < 60 dagen (chargebacks) zijn nog niet volgroeid, de echte rate wordt meestal hoger.")
     print()
     all_findings = []

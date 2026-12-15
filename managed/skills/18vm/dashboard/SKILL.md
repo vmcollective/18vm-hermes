@@ -36,7 +36,7 @@ staat: verzin geen endpoints. Op het moment van schrijven:
 | --- | --- |
 | `/stores` | actieve stores (slug, valuta, tijdzone) |
 | `/pipeline?days=60` | testproducten met de tijdstempel van elke stap, pogingen per job, laatste 40 history-events |
-| `/order-issues?days=60` | Order Issues: `summary` per tab/trigger/status (gebruik die voor aantallen en leeftijden) + regels met `limit`/`offset` |
+| `/order-issues?days=60` | Order Issues: `work` (werklijst: vastgelopen, wachten op Ida, klantmails, meldingen van Ida), `summary` per tab/trigger/status + regels met `limit`/`offset` |
 | `/support?days=30` | antwoordtijden per dag en per agent, wachtrij, hoe vaak AI-concepten werden aangepast |
 | `/product-pnl?days=30&minAgeDays=0` | winst per product op Shopify-omzet: echte COGS (WinWin-factuur → laatste factuurprijs → prijslijst), refunds, fees, chargebacks, Meta-spend/-omzet, contribution, break-even ROAS (alle kosten en alleen COGS), volgroeide orders; `unallocated` = wat niet per product kan (o.a. Google) |
 | `/product-risk?days=180` | per product: refundrate, chargebackrate, exchanges, laatste QC-score, spend 7 en 30 dagen |
@@ -45,6 +45,7 @@ staat: verzin geen endpoints. Op het moment van schrijven:
 | `/scaling-log?days=30` | logboek van de ROAS Sheet en budgetwijzigingen |
 | `/advice?days=30` | het Schaaladvies per campagne per dag (vanaf 15-12-2026); vergelijk met `/scaling-log` voor "advies gevolgd" |
 | `/supplier?days=60` | wachttijden WinWin: eerste antwoord op posts, QC-doorlooptijd, quotes |
+| `/ida-slack?days=14` | Slack-gesprekken met WinWin: vragen van het team en of/hoe snel Ida antwoordde (werkuren), alleen tussenbericht, meldingen van Ida, threads (klantgegevens gemaskeerd) |
 | `/activity?days=7&agent=` | wat de agents meldden (Profit Guard, CS Coach, …), voor het weekoverzicht |
 | `POST /report` | de enige schrijfactie: een activiteitsbericht voor de Agents-pagina (zie `/index`) |
 

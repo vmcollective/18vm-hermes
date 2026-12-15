@@ -121,6 +121,8 @@ ensure_job "Profit Guard" "45 8 * * *" 18vm-profit-guard profit_guard.py \
     "Dagelijkse run van Profit Guard. Volg skill 18vm-profit-guard: schrijf op basis van de scriptinvoer één kort bericht voor #agents."
 ensure_job "CS Coach" "15 9 * * *" 18vm-cs-coach cs_coach.py \
     "Dagelijkse run van CS Coach. Volg skill 18vm-cs-coach: schrijf op basis van de scriptinvoer één kort bericht voor #agents."
+ensure_job "Supply Chain" "30 9 * * 1-5" 18vm-supply-chain supply_chain.py \
+    "Werkdagrun van Supply Chain. Volg skill 18vm-supply-chain: schrijf op basis van de scriptinvoer één kort bericht voor #agents (eerste run: nulmeting via pull request)."
 ensure_job "Chief of Staff" "45 15 * * 5" 18vm-chief-of-staff chief_of_staff.py \
     "Wekelijkse run van Chief of Staff. Volg skill 18vm-chief-of-staff: schrijf op basis van de scriptinvoer het weekoverzicht voor #agents."
 

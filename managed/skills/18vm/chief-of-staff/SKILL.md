@@ -8,7 +8,7 @@ platforms: [linux]
 metadata:
   hermes:
     tags: [18VM, Overzicht, Bottlenecks, Prioriteiten]
-    related_skills: [18vm-observer, 18vm-profit-guard, 18vm-cs-coach, 18vm-vault, 18vm-dashboard]
+    related_skills: [18vm-observer, 18vm-profit-guard, 18vm-cs-coach, 18vm-supply-chain, 18vm-vault, 18vm-dashboard]
 ---
 # Chief of Staff
 

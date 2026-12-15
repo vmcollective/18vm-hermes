@@ -1,7 +1,8 @@
 """CS Coach: dagelijkse supportcheck (alle actieve stores).
 
 Pre-run script van de geplande taak "CS Coach". Rekent uit de read-only agent-API (/support) de reactietijden van
-gisteren tegen de week ervoor, de wachtrij (met leeftijd) en hoe vaak AI-concepten worden aangepast. Het model maakt
+gisteren tegen de week ervoor, de wachtrij (met leeftijd), hoe vaak AI-concepten worden aangepast en (sinds 15-12-2026) de
+Follow-ups: wat er in "Needs you" staat en wat het dashboard zelf of het team met de hand afsloot. Het model maakt
 er een kort Slack-bericht van. Geen klantgegevens: de API geeft die niet.
 """
 
@@ -20,6 +21,10 @@ AGENT = "cs-coach"
 SLOW_FACTOR = 1.5  # gisteren trager dan 1,5× de mediaan van de week ervoor
 P90_LIMIT_MIN = 24 * 60  # 10% van de klanten wacht langer dan een dag
 DRAFT_CHANGE_ALERT, DRAFT_MIN = 0.5, 10  # scenario waarin meer dan de helft van de AI-concepten wordt aangepast
+# Follow-ups (sinds 15-12-2026: het dashboard sluit zaken zelf; "Needs you" is de werklijst van het team)
+NEEDS_OVERDUE_ALERT = 10  # zoveel zaken in Needs you over de deadline
+OLDEST_NEEDS_DAYS = 3  # oudste zaak in Needs you
+HAND_SHARE_ALERT, HAND_MIN = 0.5, 10  # type dat vooral met de hand wordt afgesloten → kandidaat om te automatiseren
 
 
 def hm(minutes) -> str:
@@ -81,6 +86,41 @@ def analyse(base: str, token: str, store: dict) -> tuple[list[str], list[dict]]:
         lines.append(f"{name} | {s['ai']} | {s['changed']} ({'–' if rate is None else f'{rate:.0%}'}) | {s['hand']}")
         if rate is not None and s["ai"] >= DRAFT_MIN and rate > DRAFT_CHANGE_ALERT:
             findings.append({"level": "let_op", "title": f"Concept {name}", "flags": [f"{rate:.0%} van {s['ai']} AI-concepten aangepast"]})
+    fu = data.get("followUps")
+    if fu:
+        lines.append(
+            f"Follow-ups nu: {fu.get('needsYou', 0)} in Needs you ({fu.get('needsYouOverdue', 0)} over de deadline, oudste "
+            f"{fu.get('oldestNeedsYouDays', '–')} dagen), waarvan {fu.get('askIdaInSlack', 0)} vragen die nog aan Ida gesteld moeten worden; "
+            f"{fu.get('waiting', 0)} wachten (klant/Ida/Shopify, niets te doen); {fu.get('toPay', 0)} uit te betalen door Rami/Nick."
+        )
+        steps = [x for x in fu.get("openBySteps", []) if x.get("needsYou")]
+        if steps:
+            lines.append("Needs you per stap | open | over deadline")
+            for x in sorted(steps, key=lambda x: -x["needsYou"])[:8]:
+                lines.append(f"{x['type']}/{x['step']} | {x['needsYou']} | {x['overdue']}")
+        by_type: dict[str, dict] = {}
+        for c in fu.get("closed", []):
+            t = by_type.setdefault(c["type"], {"auto": 0, "hand": 0})
+            t["hand" if "by hand" in c["how"] else "auto"] += c["cases"]
+        if by_type:
+            lines.append("Follow-ups gesloten (8 dagen) | automatisch | met de hand")
+            for name, t in sorted(by_type.items(), key=lambda kv: -(kv[1]["auto"] + kv[1]["hand"])):
+                lines.append(f"{name} | {t['auto']} | {t['hand']}")
+                total = t["auto"] + t["hand"]
+                if total >= HAND_MIN and t["hand"] / total > HAND_SHARE_ALERT:
+                    findings.append({"level": "let_op", "title": f"Follow-ups {name}", "flags": [f"{t['hand']} van {total} met de hand gesloten: kandidaat om te automatiseren"]})
+        reasons = [c for c in fu.get("closed", []) if c["how"].startswith("auto:")]
+        if reasons:
+            agg: dict[str, int] = {}
+            for c in reasons:
+                agg[c["how"]] = agg.get(c["how"], 0) + c["cases"]
+            lines.append("Automatisch gesloten per reden (8 dagen): " + "; ".join(f"{k[6:]} {v}" for k, v in sorted(agg.items(), key=lambda kv: -kv[1])[:6]))
+        sl = fu.get("slack") or {}
+        lines.append(f"Ida in Slack (8 dagen): {sl.get('ida_asked_in_slack', 0)} vragen herkend, {sl.get('ida_answered_in_slack', 0)} antwoorden gekoppeld.")
+        if (fu.get("needsYouOverdue") or 0) >= NEEDS_OVERDUE_ALERT:
+            findings.append({"level": "let_op", "title": "Follow-ups", "flags": [f"{fu['needsYouOverdue']} zaken in Needs you over de deadline"]})
+        if (fu.get("oldestNeedsYouDays") or 0) > OLDEST_NEEDS_DAYS:
+            findings.append({"level": "let_op", "title": "Oudste follow-up", "flags": [f"{fu['oldestNeedsYouDays']} dagen in Needs you"]})
     for f in findings:
         f["store"] = slug
     return lines, findings

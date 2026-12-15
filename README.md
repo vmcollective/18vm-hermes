@@ -84,7 +84,7 @@ In #agents: `@Hermes wat staat er in de vault over chargebacks?` In de Railway-l
 | --- | --- | --- |
 | Profit Guard | dagelijks 08:45 (Amsterdam) | Script rekent risico per product uit; Hermes post een kort bericht in #agents |
 | CS Coach | dagelijks 09:15 (Amsterdam) | Script rekent reactietijden, wachtrij en aangepaste AI-concepten uit; kort bericht in #agents |
-| Supply Chain | werkdagen 09:30 (Amsterdam) | Script leest Slack met Ida (`/ida-slack`), Order Issues-werklijst, QC en quotes; eerste run = nulmeting 30 dagen; kort bericht in #agents |
+| Supply Chain | werkdagen 09:30 (Amsterdam) | Script leest Slack met Ida (`/ida-slack`), Order Issues-werklijst, QC en quotes, en zet schalers zonder harde kostprijs of QC bovenaan (*Eerst bij WinWin*, `/product-pnl` + `/campaigns`); eerste run = nulmeting 30 dagen; kort bericht in #agents |
 | Chief of Staff | vrijdag 15:45 (Amsterdam) | Script verzamelt meldingen van alle agents, vault-wijzigingen en open PR's; weekoverzicht met top 3 |
 | Bottleneck-lijst | maandag 09:00 | Door Hermes zelf aangemaakt met `/cron` |
 

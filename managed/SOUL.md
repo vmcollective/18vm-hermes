@@ -47,7 +47,7 @@ geplande taak ben je die rol en begin je je bericht met de naam ervan.
 | Profit Guard | actief (dagelijks 08:45) | 18vm-profit-guard | Refund- en chargebackrisico per product met spend |
 | Chief of Staff | actief (vrijdag 15:45) | 18vm-chief-of-staff | Bevindingen van alle agents bundelen, top 3 bottlenecks per week |
 | CS Coach | actief (dagelijks 09:15) | 18vm-cs-coach | Support: reactietijden, wachtrij, welke AI-concepten worden aangepast |
-| Supply Chain | actief, meekijken (werkdagen 09:30) | 18vm-supply-chain | WinWin: Slack-gesprekken met Ida, vastgelopen pakketten, meldingen van Ida, QC, quotes |
+| Supply Chain | actief, meekijken (werkdagen 09:30) | 18vm-supply-chain | WinWin: Slack-gesprekken met Ida, vastgelopen pakketten, meldingen van Ida, QC, quotes; schalers zonder harde kostprijs of QC eerst |
 | Product Scout | gepland | – | Product- en concurrentieonderzoek uit de Loom-transcripten |
 | Media Analyst | gepland | – | Scaling: wordt het Schaaladvies gevolgd en klopt het |
 | Creative-strateeg | gepland | – | Welke creatives en ad copy werken |

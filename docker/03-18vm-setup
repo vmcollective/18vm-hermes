@@ -67,6 +67,13 @@ rm -rf "$HERMES_HOME/skills/18vm"
 cp -R "$MANAGED/skills/18vm" "$HERMES_HOME/skills/18vm"
 chown -R hermes:hermes "$HERMES_HOME/skills/18vm"
 log "18VM-skills geplaatst"
+# Een skill met een ongeldige kop slaat Hermes stil over ("Skill niet gevonden"). Meld dat in de Railway-logs.
+PY=/opt/hermes/bin/python; [ -x "$PY" ] || PY=$(command -v python3)
+if [ -n "$PY" ]; then
+    bad=$("$PY" "$MANAGED/scripts/check_skills.py" "$HERMES_HOME/skills/18vm" 2>&1) \
+        && log "skills gecontroleerd: alle koppen geldig" \
+        || log "LET OP, skill wordt niet geladen: $bad"
+fi
 
 # --- 3. Vaste instellingen ---
 HERMES_BIN=/opt/hermes/bin/hermes
@@ -106,13 +113,16 @@ log "agent-scripts geplaatst"
 # eerst hier weg en daarna met `/cron` in Slack.
 deliver="slack"
 [ -n "$SLACK_HOME_CHANNEL" ] && deliver="slack:$(printf %s "$SLACK_HOME_CHANNEL" | tr -d ' \t\r\n"<>')"
-ensure_job() { # naam schema skill script prompt
-    if [ -f "$HERMES_HOME/cron/jobs.json" ] && grep -q "\"$1\"" "$HERMES_HOME/cron/jobs.json"; then
+ensure_job() { # naam schema skill script prompt [extra zoekterm in jobs.json]
+    if [ -f "$HERMES_HOME/cron/jobs.json" ] && { grep -q "\"$1\"" "$HERMES_HOME/cron/jobs.json" \
+        || { [ -n "$6" ] && grep -qiE "$6" "$HERMES_HOME/cron/jobs.json"; }; }; then
         return 0
     fi
-    as_hermes timeout 90 "$HERMES_BIN" cron create "$2" "$5" --name "$1" --skill "$3" --script "$4" \
+    if [ -n "$4" ]; then script_arg="--script $4"; else script_arg=""; fi
+    # shellcheck disable=SC2086
+    as_hermes timeout 90 "$HERMES_BIN" cron create "$2" "$5" --name "$1" --skill "$3" $script_arg \
         --deliver "$deliver" --continuity --timezone "${HERMES_TIMEZONE:-Europe/Amsterdam}" >/dev/null 2>&1 \
-    || as_hermes timeout 90 "$HERMES_BIN" cron create "$2" "$5" --name "$1" --skill "$3" --script "$4" \
+    || as_hermes timeout 90 "$HERMES_BIN" cron create "$2" "$5" --name "$1" --skill "$3" $script_arg \
         --deliver "$deliver" >/dev/null 2>&1 \
     && log "geplande taak '$1' aangemaakt ($2)" \
     || log "geplande taak '$1' aanmaken mislukt"
@@ -123,6 +133,10 @@ ensure_job "CS Coach" "15 9 * * *" 18vm-cs-coach cs_coach.py \
     "Dagelijkse run van CS Coach. Volg skill 18vm-cs-coach: schrijf op basis van de scriptinvoer één kort bericht voor #agents."
 ensure_job "Supply Chain" "30 9 * * 1-5" 18vm-supply-chain supply_chain.py \
     "Werkdagrun van Supply Chain. Volg skill 18vm-supply-chain: schrijf op basis van de scriptinvoer één kort bericht voor #agents (eerste run: nulmeting via pull request)."
+# De maandaglijst maakte Hermes op 14-12 zelf aan (naam onbekend): niet dubbel aanmaken als er al een Observer-taak staat.
+ensure_job "Observer" "0 9 * * 1" 18vm-observer "" \
+    "Maandagrun van Observer. Volg skill 18vm-observer, deel 3: maak de bottleneck-lijst van deze week en post de korte versie in #agents." \
+    "18vm-observer|bottleneck"
 ensure_job "Chief of Staff" "45 15 * * 5" 18vm-chief-of-staff chief_of_staff.py \
     "Wekelijkse run van Chief of Staff. Volg skill 18vm-chief-of-staff: schrijf op basis van de scriptinvoer het weekoverzicht voor #agents."
 

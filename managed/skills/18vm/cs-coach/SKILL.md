@@ -1,7 +1,7 @@
 ---
 name: 18vm-cs-coach
-description: CS Coach — dagelijkse supportcheck: reactietijden, wachtrij, Follow-ups (Needs you) en hoe vaak AI-concepten worden aangepast, met een kort bericht in #agents.
-version: 1.1.0
+description: "CS Coach — dagelijkse supportcheck: reactietijden, wachtrij, Follow-ups (Needs you) en hoe vaak AI-concepten worden aangepast, met een kort bericht in #agents."
+version: 1.1.1
 author: 18VM
 license: Proprietary
 platforms: [linux]

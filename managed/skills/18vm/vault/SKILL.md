@@ -1,7 +1,7 @@
 ---
 name: 18vm-vault
-description: Werken in de 18VM-vault (second brain): structuur, notitieformaat en wijzigingen via een pull request.
-version: 1.0.0
+description: "Werken in de 18VM-vault (second brain): structuur, notitieformaat en wijzigingen via een pull request."
+version: 1.0.1
 author: 18VM
 license: Proprietary
 platforms: [linux]
